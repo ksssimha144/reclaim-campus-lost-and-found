@@ -1,0 +1,6 @@
+{
+  "name": "RECLAIM – AI Campus Lost & Found Recovery System",
+  "description": "AI-assisted campus lost and found recovery platform with Gemini visual feature extraction, smart matching, private ownership verification, and admin claim review.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

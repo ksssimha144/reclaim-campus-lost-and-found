@@ -1,0 +1,367 @@
+{
+  "entities": {
+    "CampusItem": {
+      "title": "CampusItem",
+      "description": "Public lost or found item record on campus. Strictly excludes private ownership answers.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["lost", "found"],
+          "description": "Whether the item was reported lost or found."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Concise item title."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Water Bottle",
+            "Keys",
+            "Electronics",
+            "ID & Wallet",
+            "Bags & Apparel",
+            "Books & Notes",
+            "Accessories",
+            "Other"
+          ],
+          "description": "Item category."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 1000,
+          "description": "Public visual description."
+        },
+        "location": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160,
+          "description": "Campus location where lost or found."
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "maxLength": 10,
+          "description": "ISO date YYYY-MM-DD."
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 512,
+          "description": "Relative asset path or server upload URL."
+        },
+        "color": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Primary color extracted by AI or entered manually."
+        },
+        "brand": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Brand or model if known."
+        },
+        "features": {
+          "type": "array",
+          "description": "Up to 10 extracted distinguishing visual features."
+        },
+        "analyzedByAi": {
+          "type": "boolean",
+          "description": "Whether Gemini vision extracted metadata for this report."
+        },
+        "verificationPrompts": {
+          "type": "array",
+          "description": "Up to 3 non-sensitive questions posed to claimants without revealing answers."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Verification", "Approved", "Recovered"],
+          "description": "Current recovery lifecycle status."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["campus"],
+          "description": "Campus-wide visibility flag enforced in list queries."
+        },
+        "reporterUid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "UID of the user who reported the item."
+        },
+        "reporterName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Display name of the reporter."
+        },
+        "isDemo": {
+          "type": "boolean",
+          "description": "Whether this item belongs to the seeded campus demo dataset."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "type",
+        "title",
+        "category",
+        "description",
+        "location",
+        "date",
+        "imageUrl",
+        "color",
+        "brand",
+        "features",
+        "analyzedByAi",
+        "verificationPrompts",
+        "status",
+        "visibility",
+        "reporterUid",
+        "reporterName",
+        "isDemo",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PrivateOwnership": {
+      "title": "PrivateOwnership",
+      "description": "Strictly isolated private ownership details readable only by the item reporter or campus admins.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "privateDetails": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 1000
+        },
+        "expectedAnswers": {
+          "type": "array",
+          "description": "Up to 3 private reference answers matching verificationPrompts."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerUid", "privateDetails", "expectedAnswers", "createdAt", "updatedAt"]
+    },
+    "ItemMatch": {
+      "title": "ItemMatch",
+      "description": "Computed potential match pair between a lost item and a found item.",
+      "type": "object",
+      "properties": {
+        "lostItemId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "foundItemId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "matchScore": {
+          "type": "number",
+          "description": "Match confidence score 0-100."
+        },
+        "reasons": {
+          "type": "array",
+          "description": "1 to 8 human-readable reasons explaining the match."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Verification", "Approved", "Recovered"]
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["campus"]
+        },
+        "createdByUid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "isDemo": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "lostItemId",
+        "foundItemId",
+        "matchScore",
+        "reasons",
+        "status",
+        "visibility",
+        "createdByUid",
+        "isDemo",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VerificationClaim": {
+      "title": "VerificationClaim",
+      "description": "Private ownership verification submission reviewed by campus admins.",
+      "type": "object",
+      "properties": {
+        "matchId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "lostItemId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "foundItemId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "claimantUid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "claimantName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "answers": {
+          "type": "array",
+          "description": "1 to 3 claimant answers to the verification prompts."
+        },
+        "additionalProof": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Verification", "Approved", "Rejected", "Recovered"]
+        },
+        "adminNotes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "reviewedByUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "matchId",
+        "lostItemId",
+        "foundItemId",
+        "claimantUid",
+        "claimantName",
+        "answers",
+        "additionalProof",
+        "status",
+        "adminNotes",
+        "reviewedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized campus administrator record.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    },
+    "SeedMeta": {
+      "title": "SeedMeta",
+      "description": "One-time sentinel document preventing duplicate demo dataset seeding.",
+      "type": "object",
+      "properties": {
+        "seeded": {
+          "type": "boolean"
+        },
+        "seededByUid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["seeded", "seededByUid", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/items/{itemId}": {
+      "schema": { "$ref": "#/entities/CampusItem" },
+      "description": "Public campus lost and found items catalog."
+    },
+    "/items/{itemId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/PrivateOwnership" },
+      "description": "Isolated private ownership secrets readable only by the reporter or campus admin."
+    },
+    "/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/ItemMatch" },
+      "description": "Potential matches between lost and found items."
+    },
+    "/claims/{claimId}": {
+      "schema": { "$ref": "#/entities/VerificationClaim" },
+      "description": "Ownership verification claims submitted by claimants and reviewed by admins."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Campus administrator RBAC allowlist."
+    },
+    "/meta/{docId}": {
+      "schema": { "$ref": "#/entities/SeedMeta" },
+      "description": "Demo dataset seed sentinel."
+    }
+  }
+}
